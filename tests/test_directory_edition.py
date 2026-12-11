@@ -45,7 +45,19 @@ check(f"text files under 500 KiB together ({text_bytes // 1024} KiB)", text_byte
 manifest = json.load(open(os.path.join(ED, ".claude-plugin", "plugin.json")))
 check(
     "manifest has no component or command fields",
-    not set(manifest) & {"hooks", "mcpServers", "lspServers", "commands", "experimental", "userConfig", "network"},
+    not set(manifest)
+    & {
+        "hooks",
+        "mcpServers",
+        "lspServers",
+        "commands",
+        "experimental",
+        "userConfig",
+        "network",
+        "icon",
+        "documentationUrl",
+        "supportUrl",
+    },
 )
 check("icon present", os.path.isfile(os.path.join(ED, ".claude-plugin", "icon.png")))
 

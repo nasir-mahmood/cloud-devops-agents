@@ -33,9 +33,6 @@ MANIFEST_KEYS = (
     "repository",
     "license",
     "keywords",
-    "icon",
-    "documentationUrl",
-    "supportUrl",
 )
 
 EDITION_DESCRIPTION = (
@@ -43,7 +40,7 @@ EDITION_DESCRIPTION = (
     "independent QA/DevSecOps reviewer, with 24 skills for AWS (EKS, ECS, Lambda, IAM, cost/FinOps, "
     "CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker and CI/CD. Work is "
     "checked with the scanners you have installed and reviewed before it is called done; changes to real systems "
-    "wait for your approval. No API keys."
+    "wait for your approval. No extra services or sign-ups needed."
 )
 
 TOOLKIT_NOTE = (
@@ -138,7 +135,6 @@ def build(out: str) -> None:
     os.makedirs(os.path.join(out, ".claude-plugin"))
     src_manifest = json.load(open(os.path.join(ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8"))
     manifest = {k: src_manifest[k] for k in MANIFEST_KEYS if k in src_manifest}
-    manifest["icon"] = "./.claude-plugin/icon.png"
     manifest["description"] = EDITION_DESCRIPTION
     with open(os.path.join(out, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)

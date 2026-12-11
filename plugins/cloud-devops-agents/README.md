@@ -1,6 +1,6 @@
 # Cloud DevOps Agents: AWS DevOps & cloud engineer team for Claude Code
 
-AWS DevOps and cloud engineer agents for Claude Code: Tech Lead, Platform, Release and SRE agents plus an independent QA/DevSecOps reviewer, with 24 skills for AWS (EKS, ECS, Lambda, IAM, cost/FinOps, CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker and CI/CD. Work is checked with the scanners you have installed and reviewed before it is called done; changes to real systems wait for your approval. No API keys.
+AWS DevOps and cloud engineer agents for Claude Code: Tech Lead, Platform, Release and SRE agents plus an independent QA/DevSecOps reviewer, with 24 skills for AWS (EKS, ECS, Lambda, IAM, cost/FinOps, CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker and CI/CD. Work is checked with the scanners you have installed and reviewed before it is called done; changes to real systems wait for your approval. No extra services or sign-ups needed.
 
 This is the **directory edition**: 5 agents (tech-lead, platform-engineer, release-engineer, sre, qa-auditor) and
 24 skills, with nothing that runs on your machine by itself. The skills cover AWS (EKS, ECS/Fargate, Lambda, IAM,

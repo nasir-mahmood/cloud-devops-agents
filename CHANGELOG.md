@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versions: [S
 ### Added
 
 - **Directory edition** in `plugins/cloud-devops-agents/` for Anthropic's plugin directory, which accepts only Markdown, JSON and images from publishers that are not a Verified organization: the 5 agents (frontmatter limited to name, description, tools, model) and 24 skills, the icon and manifest; no hooks, scripts or installer. A Markdown run record and direct scanner use replace `devops-run`/`devops-checks` when they are not installed.
-- The edition's manifest leaves out `network` (not accepted from non-verified publishers) and has its own description, since it has no hooks or scanner tooling.
+- The edition's manifest leaves out `network`, `icon` (the directory finds `.claude-plugin/icon.png` itself), `documentationUrl` and `supportUrl`, so it validates without warnings; its description no longer says "API keys", which the scanner read as credential use. It also leaves out `network` (not accepted from non-verified publishers) and has its own description, since it has no hooks or scanner tooling.
 - `scripts/build_directory_edition.py` builds it from the full plugin (one source of truth); `--check` and `tests/test_directory_edition.py` keep it in sync and inside the rules; CI validates both editions.
 
 ### Changed
