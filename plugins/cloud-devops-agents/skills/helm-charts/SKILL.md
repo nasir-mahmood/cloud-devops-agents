@@ -15,12 +15,12 @@ description: Write, review or fix Helm charts (Chart.yaml, values, templates) an
 - Add `values.schema.json` for the important values, so wrong types fail at install.
 - Keep logic small. If a template needs a lot of `if`/`range`, split it into a separate template file.
 
-## Check (free; `devops-checks <chart files>` runs what is installed)
+## Check (free; run whichever are installed)
 
 1. `helm lint --strict <chart>`
 2. `helm template t <chart> | kubeconform -strict -summary -ignore-missing-schemas`
 3. `conftest` baseline policy on the rendered output (non-root, limits, pinned image, no privileged)
-4. With a local lab cluster (`devops-lab up`): `devops-checks --cluster <chart>`, which adds a server-side dry-run on the `kind-*` context only.
+4. With a local kind cluster: `kubectl --context kind-<name> apply --dry-run=server -f <rendered.yaml>`, never against any other cluster without the user's go-ahead.
 
 ## Never
 

@@ -7,7 +7,21 @@ This is the **directory edition**: 5 agents (tech-lead, platform-engineer, relea
 cost/FinOps, CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker, CI/CD,
 GitOps, Ansible, incident response and secrets hygiene.
 
-Start with `/cloud-devops-agents:orchestrate quick|light|full: <your request>`.
+## Examples
+
+Type these in Claude Code (the prefix picks the workflow: `quick` read-only, `light` small edit, `full` the team):
+
+```text
+/cloud-devops-agents:orchestrate quick: why is the api deployment in namespace prod crash-looping?
+/cloud-devops-agents:orchestrate light: review the Dockerfile in docker-build/ and fix any problems
+/cloud-devops-agents:orchestrate full: add k8s/deployment.yaml with 2 replicas, non-root, limits and probes on port 3000
+/cloud-devops-agents:orchestrate full: find AWS cost waste in eu-west-1 and give me a savings table (read-only)
+/cloud-devops-agents:orchestrate full: add a GitHub Actions workflow that lints the Dockerfile and builds the image
+```
+
+Each run keeps its notes in `.devops/runs/<id>/` (`context.md`, `handoff.md`, `checks.md`, `review.md`), and
+in a `full` run the QA agent is asked to review the work before it is reported as done. Install the free scanners you want the checks to use
+(for example hadolint, checkov, actionlint, kubeconform); missing ones are reported as skipped.
 
 ## Full edition
 
@@ -21,8 +35,9 @@ This edition is **instructions only**. It has no hooks, scripts or servers, so i
 
 - "Read-only", "ask the user first" and the T2/T3 approval steps are **instructions** to the agents. Nothing in the
   plugin blocks a command.
-- The agents have the **Bash** tool (and the engineers **Write/Edit**), so they can run shell commands, including your
-  cloud CLIs (AWS, Azure, Google Cloud), `kubectl`, `terraform` and `git`, with the credentials already on your machine.
+- All five agents have the **Bash** tool, so they can run shell commands, including your cloud CLIs (AWS, Azure,
+  Google Cloud), `kubectl`, `terraform` and `git`, with the credentials already on your machine. The engineers can also
+  edit and write files; tech-lead and sre can write files; qa-auditor has no write tools.
 - What actually runs is decided by **your Claude Code permission settings**: keep approval prompts on, and give the
   agents a **read-only cloud role** for daily work.
 - The command guard, file guard, prompt-injection watch, human-only approvals bound to a plan file and the scanner

@@ -4,7 +4,7 @@ description: Review, fix, test, refactor or import Terraform/OpenTofu safely - f
 ---
 # Terraform review
 
-## 1. Checks (`devops-checks <dir>` runs most of these; skip a missing tool and say so)
+## 1. Checks (run whichever are installed)
 
 1. `terraform fmt -check -recursive`
 2. `terraform init -backend=false -input=false` then `terraform validate`

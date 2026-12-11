@@ -4,7 +4,7 @@ description: Diagnose Kubernetes problems (CrashLoopBackOff, Pending, ImagePullB
 ---
 # Kubernetes triage (read-only)
 
-Practice cluster: `devops-lab up` creates a local kind cluster. `devops-checks --cluster <files>` server-side dry-runs manifests there (the `kind-*` context only).
+Practice cluster: a local kind cluster is a safe place for `kubectl apply --dry-run=server`; ask the user before dry-running against any other cluster.
 
 1. Context first: `kubectl config current-context` — confirm it is the intended cluster.
 2. Overview: `kubectl get pods -n <ns> -o wide`, `kubectl get events -n <ns> --sort-by=.lastTimestamp | tail -30`

@@ -4,7 +4,7 @@ description: Write, review and check AWS CloudFormation templates and AWS CDK ap
 ---
 # AWS CloudFormation and CDK
 
-## Check (free; `devops-checks <template>` runs what is installed)
+## Check (free; run whichever are installed)
 
 1. `cfn-lint <template>`: schema, property and best-practice errors.
 2. `checkov -f <template> --framework cloudformation`: security misconfigurations.

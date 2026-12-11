@@ -19,7 +19,7 @@ description: Update and pin dependencies safely - base images, GitHub Actions, T
 1. One dependency, or one group of related ones, per change. Read the release notes and changelog for breaking changes.
 2. Patch and minor versions in a group; majors on their own, with the migration steps written down.
 3. Check the digest or SHA really belongs to the tag (`git ls-remote <repo> refs/tags/<tag>`, `docker buildx imagetools inspect <image:tag>`).
-4. Run the checks (`devops-checks`, the project's tests); scan images with `trivy image` (`devops-checks --image <name>`).
+4. Run the checks (the installed scanners, the project's tests); scan images with `trivy image <name>` if trivy is installed.
 5. Rollback is reverting the change. Say so in the handoff.
 
 ## Automate (free)

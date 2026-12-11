@@ -1,7 +1,7 @@
 {
   "name": "cloud-devops-agents",
   "displayName": "Cloud DevOps Agents",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "AWS DevOps and cloud engineer agents for Claude Code: Tech Lead, Platform, Release and SRE agents plus an independent QA/DevSecOps reviewer, with 24 skills for AWS (EKS, ECS, Lambda, IAM, cost/FinOps, CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker and CI/CD. This edition is instructions only: it enforces nothing. Read-only rules and approval steps are guidance to the agents, which can run shell commands; Claude Code's permission settings decide what actually runs. Enforced guards are in the full edition on GitHub.",
   "author": {
     "name": "Nasir Mahmood",

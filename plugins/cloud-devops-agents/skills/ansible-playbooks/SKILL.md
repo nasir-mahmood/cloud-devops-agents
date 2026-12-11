@@ -17,7 +17,7 @@ description: Write, review or fix Ansible playbooks and roles - idempotent, chec
 
 ## Check (free)
 
-1. `ansible-lint <playbook>` (`devops-checks` runs it when installed)
+1. `ansible-lint <playbook>` (run whichever are installed)
 2. `ansible-playbook --syntax-check -i <inventory> <playbook>`
 3. Dry run, read-only: `ansible-playbook --check --diff -i <inventory> <playbook> --limit <one host>`. It connects over SSH, so ask the user first.
 

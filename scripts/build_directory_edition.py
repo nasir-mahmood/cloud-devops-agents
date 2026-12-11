@@ -49,21 +49,173 @@ EDITION_DESCRIPTION = (
     "Enforced guards are in the full edition on GitHub."
 )
 
-TOOLKIT_NOTE = (
-    "**Directory edition:** if the `devops-run` / `devops-checks` commands are not installed (they come with the "
-    "full edition on GitHub), keep the same record as Markdown in the run folder `.devops/runs/<id>/`: "
-    "`context.md`, and per task `plan.md`, `handoff.md` (files, each command with its exit code, decisions, "
-    "assumptions, what is untested), `checks.md` and `review.md`. Run whichever scanners are installed "
-    "(hadolint, checkov, actionlint, kubeconform, terraform validate, tflint, cfn-lint, gitleaks) directly; "
-    "a scanner that is missing is SKIPPED, never PASS. For a T2 approval, stop and ask the user in chat.\n"
+# The edition ships no helper commands, so every `devops-*` instruction becomes a plain Markdown run record,
+# the scanners by name, or a question to the user in chat (policy 2B/2D: no undelivered features or outside tools).
+EDITION_REGEX = [
+    (
+        r"Start: `devops-run --as [a-z-]+ status <n> working --stage executing`, then read the run folder's `context\.md` "
+        r"\(and on a retry `tasks/<n>/review\.json` \+ `handoff\.json`\)\.",
+        "Start: read the run folder's `context.md` (on a retry also `tasks/<n>/review.md` and your `handoff.md`).",
+    ),
+    (
+        r"Run `devops-checks` on ([^.]*?) before finishing\.",
+        r"Run the installed scanners on \1 before finishing and write the results to `tasks/<n>/checks.md`; "
+        r"a scanner that is not installed is SKIPPED, never PASS.",
+    ),
+    (
+        r"`devops-run --as [a-z-]+ handoff <n>[^`]*`",
+        "write `tasks/<n>/handoff.md`: files changed, each command with its exit code, decisions, assumptions, "
+        "what is untested, open questions.",
+    ),
+    (
+        r"`tasks/<n>/review\.json` and your previous `handoff\.json`",
+        "`tasks/<n>/review.md` and your previous `handoff.md`",
+    ),
+    (r"`devops-checks( [^`]*)?` runs (it|what is installed|most of these)[^)]*", "run whichever are installed"),
+]
+
+EDITION_EXACT = [
+    (
+        "T2 = produce the artifact, `devops-run request-approval <n> --reason … --artifact <file>`, and stop. "
+        "Act only after `devops-run approved <n> --artifact <file>` exits 0.",
+        "T2 = produce the artifact (for example a saved plan file), stop, and ask the user in chat to review and "
+        "approve it. Act only after they say yes, on exactly that artifact.",
+    ),
+    (
+        "**A. Blind** — `devops-run --as qa-auditor review-pack <n> --step a` (criteria, diff, checks; no executor text).",
+        "**A. Blind** — read the criteria in `context.md`, the diff and `tasks/<n>/checks.md`; do not open "
+        "`handoff.md` yet.",
+    ),
+    ("trust `checks.json` for what it covers", "trust `checks.md` for what it covers"),
+    (
+        "**B. Claims** — `devops-run --as qa-auditor review-pack <n> --step b`.",
+        "**B. Claims** — now read `tasks/<n>/handoff.md`.",
+    ),
+    (
+        'Record: `devops-run --as qa-auditor review <n> --verdict PASS|FAIL --finding "sev|file:line|issue|fix" '
+        '--claim "claim|verified|false"`.',
+        "Record: your reply is the review (verdict PASS or FAIL, each finding with severity, file:line, issue and "
+        "fix, each claim verified or false); the orchestrator saves it as `tasks/<n>/review.md`.",
+    ),
+    (
+        "If a run folder is given: `devops-run --as sre status <n> working --stage executing`, then read its `context.md`.",
+        "If a run folder is given, read its `context.md` first.",
+    ),
+    (" (from `templates/runbook.md`)", ""),
+    (
+        'In a run, record facts: `devops-run --as sre handoff <n> --cmd "<command>::<exit>" --decision "cause: … '
+        '(confidence)" --untested …`.',
+        "In a run, record facts in `tasks/<n>/handoff.md`: each command with its exit code, the cause with its "
+        "confidence, what is untested.",
+    ),
+    (
+        "then `devops-learn list` (playbook rules + lessons from past runs:",
+        "then `.devops/lessons.md` if it exists (lessons from past runs:",
+    ),
+    (
+        'Add each task with `devops-run --as tech-lead task add <n> "<title>" --owner <agent> --risk T<0-3>` and write '
+        "details into `context.md` under `## Plan`:",
+        "Write the plan into `context.md` under `## Plan`:",
+    ),
+    (
+        "Prefer verify commands that `devops-checks` already covers.",
+        "Prefer verify commands that run the free scanners (hadolint, checkov, actionlint, kubeconform, terraform validate).",
+    ),
+    (" (it will show `devops-run show`)", ""),
+    (
+        "Any blocker = FAIL. Read-only; never fix.",
+        "Any blocker = FAIL. You have no write tools: never change the work under review.",
+    ),
+    ("- Read-only only. Confirm context first", "- Stay read-only: diagnose, don't change. Confirm context first"),
+    (
+        "Run the checks (`devops-checks`, the project's tests); scan images with `trivy image` (`devops-checks --image <name>`).",
+        "Run the checks (the installed scanners, the project's tests); scan images with `trivy image <name>` if trivy is installed.",
+    ),
+    (
+        "4. With a local lab cluster (`devops-lab up`): `devops-checks --cluster <chart>`, which adds a server-side "
+        "dry-run on the `kind-*` context only.",
+        "4. With a local kind cluster: `kubectl --context kind-<name> apply --dry-run=server -f <rendered.yaml>`, "
+        "never against any other cluster without the user's go-ahead.",
+    ),
+    (
+        "Practice cluster: `devops-lab up` creates a local kind cluster. `devops-checks --cluster <files>` server-side "
+        "dry-runs manifests there (the `kind-*` context only).\n",
+        "Practice cluster: a local kind cluster is a safe place for `kubectl apply --dry-run=server`; ask the user "
+        "before dry-running against any other cluster.\n",
+    ),
+    ("- `devops-checks <file>`: actionlint + checkov for", "- Checks: actionlint + checkov for"),
+]
+
+HELPER_CMD = re.compile(r"devops-(run|checks|learn|lab|dashboard|tokens|mcp)\b|scripts/|python3 …")
+
+RUN_RECORD_NOTE = (
+    "**Run record:** plain Markdown files in `.devops/runs/<id>/`: `context.md`, and per task `handoff.md`, "
+    "`checks.md` and `review.md`. This edition has no helper commands; use the tools Claude Code gives you.\n"
 )
 
-ORCHESTRATE_COMMANDS = (
-    "Commands: with the full edition installed, `devops-run` keeps the shared run record and `devops-checks` runs "
-    "the scanners. Without it (this directory edition), keep the run record as Markdown files in "
-    "`.devops/runs/<id>/` and run the installed scanners directly; tell the agents which way you work in "
-    "`context.md`.\n"
-)
+ORCHESTRATE_SKILL = """---
+name: orchestrate
+description: Entry point for ANY DevOps request - fix, create, review or investigate Dockerfiles, CI/CD, Terraform, Kubernetes, cloud, Linux, monitoring. Picks the cheapest safe workflow (quick, light or full), keeps a run record in Markdown and verifies with evidence.
+---
+# Orchestrate a DevOps request
+
+This edition is instructions only: it has no helper commands and enforces nothing. Claude Code's permission settings
+decide what runs, so ask the user before anything that changes a real system.
+
+**Chat mode** (claude.ai chat, or no shell to the user's repo, or no subagents): act as the advisor. Write or review
+the files with the matching skill, give them back as files, and end with the exact checks the user should run and
+what each would prove. Don't claim checks passed that you didn't run.
+
+## 1. Pick the size: always the smallest that fits
+
+| Size | When | Who |
+|---|---|---|
+| **Quick** | Read-only question (status, logs, "why did X fail") | delegate once to `sre`; no run record |
+| **Light** | Local edit of 1–2 files that a free scanner covers (Dockerfile, workflow, K8s YAML, small .tf), no real-system change | **you do it yourself** with the matching skill; no subagents |
+| **Full** | 3+ tasks, any T2 step (apply, deploy, push, paid call), unknown cause, or no automatic check | `tech-lead` → `platform-engineer` / `release-engineer` / `sre` → `qa-auditor` |
+
+Unsure? Choose Light; switch to Full if checks fail twice or scope grows.
+
+## 2. Run record (Light and Full)
+
+Create `.devops/runs/<yyyymmdd-hhmm>-<slug>/context.md` (≤ 40 lines): goal, files in scope, constraints, the user's
+answers, acceptance criteria each with a `verify:` command. Per task, the agents write `tasks/<n>/handoff.md`,
+`checks.md` and `review.md`. Delegate with a short prompt only: `Run: <folder>. Task <n>. Read context.md. <one line>.`
+
+## 3. Checks
+
+Run whichever free scanners are installed and fit the files: `hadolint`, `checkov`, `actionlint`, `kubeconform`,
+`terraform fmt -check` / `terraform validate`, `tflint`, `cfn-lint`, `ansible-lint`, `helm lint`, `gitleaks`.
+Write each result (PASS, FAIL or SKIPPED with the reason) to `checks.md`. A scanner that is not installed is SKIPPED,
+never PASS; tell the user which ones would add coverage.
+
+## 4. Light flow
+
+1. Create the run folder and `context.md`.
+2. Edit with the skill, using the Edit/Write tools. If something the task needs is missing (e.g. a lockfile), say so;
+   don't add a fallback that installs without the lockfile.
+3. Run the checks; fix and re-run until PASS. At most 3 check runs; if still failing, switch to Full.
+4. Report: verdict + 3–6 evidence lines + what was not checked.
+
+## 5. Full flow
+
+1. `tech-lead` writes the numbered plan (risk T0–T3) into `context.md`. Never execute T3: tell the user.
+2. Executors work in dependency order (read-only `sre` tasks may run in parallel) and write `handoff.md`.
+   **T2 tasks:** the executor produces the artifact (e.g. `terraform plan -out=tfplan`) and stops. Show the user what
+   it would change and ask in chat; continue only after they say yes, and still ask before the real command.
+3. Only after an executor has written its `handoff.md`: run the checks, then `qa-auditor` reviews in two steps
+   (blind, then claims); save its reply as `review.md`.
+4. FAIL → the same executor reads `review.md` and its previous handoff and fixes; max 2 retries, then ask the user.
+5. Optionally add 1–2 facts the run taught you to `.devops/lessons.md` (facts only, never "skip X"). Report as in Light.
+
+## Rules
+
+- Done only with evidence (checks PASS, or qa-auditor PASS). Missing tool = SKIPPED, never PASS. A false claim = FAIL.
+- No paid cloud APIs and no billable resources without the user's explicit yes.
+- Recommend a read-only cloud role for daily work, and keep Claude Code's approval prompts on.
+- Keep your messages short; don't echo file contents unless asked.
+"""
+
 
 # Wording that the directory's scanner reads as install/download/decode commands, in the edition only,
 # and claims that rely on the full edition's hooks (the edition has none, so it must not promise them).
@@ -120,20 +272,25 @@ def frontmatter_split(text: str) -> tuple[list[str], str]:
     return text[4:end].splitlines(), text[end + 5 :]
 
 
-def edition_agent(text: str) -> str:
-    for old, new in REPLACEMENTS:
+def edition_text(text: str) -> str:
+    for old, new in REPLACEMENTS + EDITION_EXACT:
         text = text.replace(old, new)
+    for pat, new in EDITION_REGEX:
+        text = re.sub(pat, new, text)
+    return text
+
+
+def edition_agent(text: str) -> str:
+    text = edition_text(text)
     lines, body = frontmatter_split(text)
     kept = [ln for ln in lines if ln.split(":", 1)[0].strip() in AGENT_KEYS]
-    return "---\n" + "\n".join(kept) + "\n---\n" + body.rstrip("\n") + "\n\n" + TOOLKIT_NOTE
+    return "---\n" + "\n".join(kept) + "\n---\n" + body.rstrip("\n") + "\n\n" + RUN_RECORD_NOTE
 
 
 def edition_skill(name: str, text: str) -> str:
-    for old, new in REPLACEMENTS:
-        text = text.replace(old, new)
     if name == "orchestrate":
-        text = re.sub(r"^Commands: .*\n", ORCHESTRATE_COMMANDS, text, count=1, flags=re.M)
-    return text
+        return ORCHESTRATE_SKILL
+    return edition_text(text)
 
 
 def edition_readme(manifest: dict) -> str:
@@ -147,7 +304,21 @@ This is the **directory edition**: 5 agents (tech-lead, platform-engineer, relea
 cost/FinOps, CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker, CI/CD,
 GitOps, Ansible, incident response and secrets hygiene.
 
-Start with `/cloud-devops-agents:orchestrate quick|light|full: <your request>`.
+## Examples
+
+Type these in Claude Code (the prefix picks the workflow: `quick` read-only, `light` small edit, `full` the team):
+
+```text
+/cloud-devops-agents:orchestrate quick: why is the api deployment in namespace prod crash-looping?
+/cloud-devops-agents:orchestrate light: review the Dockerfile in docker-build/ and fix any problems
+/cloud-devops-agents:orchestrate full: add k8s/deployment.yaml with 2 replicas, non-root, limits and probes on port 3000
+/cloud-devops-agents:orchestrate full: find AWS cost waste in eu-west-1 and give me a savings table (read-only)
+/cloud-devops-agents:orchestrate full: add a GitHub Actions workflow that lints the Dockerfile and builds the image
+```
+
+Each run keeps its notes in `.devops/runs/<id>/` (`context.md`, `handoff.md`, `checks.md`, `review.md`), and
+in a `full` run the QA agent is asked to review the work before it is reported as done. Install the free scanners you want the checks to use
+(for example hadolint, checkov, actionlint, kubeconform); missing ones are reported as skipped.
 
 ## Full edition
 
@@ -161,8 +332,9 @@ This edition is **instructions only**. It has no hooks, scripts or servers, so i
 
 - "Read-only", "ask the user first" and the T2/T3 approval steps are **instructions** to the agents. Nothing in the
   plugin blocks a command.
-- The agents have the **Bash** tool (and the engineers **Write/Edit**), so they can run shell commands, including your
-  cloud CLIs (AWS, Azure, Google Cloud), `kubectl`, `terraform` and `git`, with the credentials already on your machine.
+- All five agents have the **Bash** tool, so they can run shell commands, including your cloud CLIs (AWS, Azure,
+  Google Cloud), `kubectl`, `terraform` and `git`, with the credentials already on your machine. The engineers can also
+  edit and write files; tech-lead and sre can write files; qa-auditor has no write tools.
 - What actually runs is decided by **your Claude Code permission settings**: keep approval prompts on, and give the
   agents a **read-only cloud role** for daily work.
 - The command guard, file guard, prompt-injection watch, human-only approvals bound to a plan file and the scanner
@@ -201,6 +373,16 @@ def build(out: str) -> None:
             text = open(src, encoding="utf-8").read()
             open(os.path.join(out, "skills", name, "SKILL.md"), "w", encoding="utf-8").write(edition_skill(name, text))
     open(os.path.join(out, "README.md"), "w", encoding="utf-8").write(edition_readme(manifest))
+    leftover = [
+        os.path.relpath(os.path.join(d, f), out)
+        for d, _, fs in os.walk(out)
+        for f in fs
+        if f.endswith(".md")
+        and f != "README.md"
+        and HELPER_CMD.search(open(os.path.join(d, f), encoding="utf-8").read())
+    ]
+    if leftover:
+        raise SystemExit(f"build-directory-edition: helper commands left in {', '.join(leftover)}; add a rewrite rule")
     shutil.copyfile(os.path.join(ROOT, "LICENSE"), os.path.join(out, "LICENSE"))
 
 

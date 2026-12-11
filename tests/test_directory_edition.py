@@ -100,5 +100,16 @@ check(
     "enforces nothing" in manifest["description"] and "enforces nothing" in readme,
 )
 
+helper = re.compile(r"devops-(run|checks|learn|lab|dashboard|tokens|mcp)\b|scripts/")
+helper_hits = [
+    r for r in rel if r.endswith(".md") and r != "README.md" and helper.search(open(os.path.join(ED, r)).read())
+]
+check(
+    "no helper commands the edition doesn't ship" + (f" ({', '.join(helper_hits)})" if helper_hits else ""),
+    not helper_hits,
+)
+examples = re.findall(r"^/cloud-devops-agents:orchestrate (quick|light|full): .{20,}$", readme, re.M)
+check(f"README has at least 3 working example prompts ({len(examples)})", len(examples) >= 3)
+
 print("directory edition: all passed" if not fails else f"directory edition: {fails} failed")
 sys.exit(1 if fails else 0)

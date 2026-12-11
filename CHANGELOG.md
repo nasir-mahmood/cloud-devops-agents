@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versions: [SemVer](https://semver.org/).
 
+## [1.3.2] — 2026-12-11
+
+### Fixed
+
+- Directory edition is self-contained (policy 2B/2D: no undelivered features or outside tools): no `devops-*` helper commands remain. The run record is plain Markdown (`context.md`, `handoff.md`, `checks.md`, `review.md`), checks call the free scanners by name, T2 approvals are asked in chat, and the edition has its own `orchestrate` skill. The build fails if a helper command is left.
+- Edition README has five working example prompts (policy 3E) and says which scanners to install.
+- Edition instructions match each agent's tools: qa-auditor (no write tools) replies with its review and the orchestrator saves `review.md`; the README lists exactly which agents can write files.
+
 ## [1.3.1] — 2026-12-11
 
 ### Fixed

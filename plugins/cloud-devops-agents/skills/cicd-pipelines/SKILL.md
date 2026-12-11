@@ -56,6 +56,6 @@ Rules: a race report fails the build (never `continue-on-error`). A test that fa
 
 ## 5. Validate and hand over
 
-- `devops-checks <file>`: actionlint + checkov for GitHub workflows, checkov for `.gitlab-ci.yml` and `azure-pipelines.yml`. For GitLab also use the project's CI Lint page; for Jenkins, the server's `pipeline-model-converter/validate` endpoint (needs the user's Jenkins access).
+- Checks: actionlint + checkov for GitHub workflows, checkov for `.gitlab-ci.yml` and `azure-pipelines.yml`. For GitLab also use the project's CI Lint page; for Jenkins, the server's `pipeline-model-converter/validate` endpoint (needs the user's Jenkins access).
 - Tell the user: secrets/variables to add, environment to create, and how to trigger a test run.
 - Cost note: public repos run free; private repos on the free plan get 2,000 minutes/month.
