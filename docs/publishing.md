@@ -35,11 +35,21 @@ Users get them with `claude plugin marketplace update cloud-devops-agents` (or `
 
 ## 2. Anthropic's plugin directory (public listing, reviewed)
 
+The directory takes plugins from publishers that are not a Verified organization only when they are made of
+Markdown, JSON and images. So the repo ships two editions:
+
+| Edition | Where | Contents |
+|---|---|---|
+| Full | repo root, installed from GitHub (`/plugin marketplace add nasir-mahmood/cloud-devops-agents`) | agents, skills, safety hooks, `devops-*` tools, scanners, installer |
+| Directory | `plugins/cloud-devops-agents/`, submitted to Anthropic | agents and skills only; built by `scripts/build_directory_edition.py` |
+
+After changing any agent, skill or `plugin.json`, run `python3 scripts/build_directory_edition.py` and commit the result (CI fails if you forget).
+
 Pro, Max, Team and Enterprise accounts can submit (not Free). The repo can be private while it's reviewed, but must be public before the listing goes live.
 
 1. On claude.ai, connect your GitHub account.
 2. Open **claude.ai/directory/manage** → **Submit new** → **Plugin bundle**.
-3. **Source:** the repository (`<you>/cloud-devops-agents`); leave the plugin path empty (the plugin is at the root) and track `main`.
+3. **Source:** the repository `nasir-mahmood/cloud-devops-agents`, **plugin path `plugins/cloud-devops-agents`** (the directory edition), and track `main`.
 4. Select **Validate**. Fix anything marked **Blocking**, push, and **Re-validate**. A "Policy hold" is not a rejection; it means a person reads it.
 5. **Listing details** come from `plugin.json` and the README.
 6. **Data handling:** no personal data is read or stored; nothing is sent to other services; local files only (`.devops/`); not intended for under-18s.

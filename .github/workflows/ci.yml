@@ -49,6 +49,10 @@ jobs:
           persist-credentials: false
       - name: Validate plugin + marketplace (claude plugin validate)
         run: npx --yes @anthropic-ai/claude-code plugin validate .
+      - name: Validate the directory edition (plugins/cloud-devops-agents)
+        run: |
+          python3 scripts/build_directory_edition.py --check
+          npx --yes @anthropic-ai/claude-code plugin validate plugins/cloud-devops-agents
 
   test:
     runs-on: ubuntu-latest

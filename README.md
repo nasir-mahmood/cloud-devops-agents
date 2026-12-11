@@ -88,6 +88,11 @@ flowchart LR
 | **light** | A small edit to 1–2 files | the main session + scanners (no extra agents, fewest tokens) |
 | **full** | Bigger changes, or anything risky | plan → build → checks → independent review |
 
+## Two editions
+
+- **Full edition** (this repo, installed from GitHub): agents, skills, safety hooks, the `devops-*` tools, free scanners and the installer.
+- **Directory edition** (`plugins/cloud-devops-agents`, for Anthropic's plugin directory): the same agents and skills, with nothing that runs on its own. Install one edition, not both.
+
 ## What's inside
 
 - **5 agents:** tech-lead · platform-engineer · release-engineer · sre · qa-auditor

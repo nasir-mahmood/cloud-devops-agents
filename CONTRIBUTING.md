@@ -15,4 +15,5 @@
 8. Codex package is generated: `python3 scripts/build_codex.py` (never edit `dist/`).
 9. Release: `python3 scripts/check_version.py --set X.Y.Z` (SemVer; updates VERSION, plugin.json, marketplace.json), add the CHANGELOG entry, tag `vX.Y.Z`.
 10. First push of a fork: `python3 scripts/set_owner.py <github-user>`.
-11. Code style: `docs/coding-standards.md`.
+11. After changing agents, skills or `plugin.json`: `python3 scripts/build_directory_edition.py` (CI checks the directory edition is in sync).
+12. Code style: `docs/coding-standards.md`.

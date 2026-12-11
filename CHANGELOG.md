@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versions: [SemVer](https://semver.org/).
 
+## [1.3.0] — 2026-12-11
+
+### Added
+
+- **Directory edition** in `plugins/cloud-devops-agents/` for Anthropic's plugin directory, which accepts only Markdown, JSON and images from publishers that are not a Verified organization: the 5 agents (frontmatter limited to name, description, tools, model) and 24 skills, the icon and manifest; no hooks, scripts or installer. A Markdown run record and direct scanner use replace `devops-run`/`devops-checks` when they are not installed.
+- `scripts/build_directory_edition.py` builds it from the full plugin (one source of truth); `--check` and `tests/test_directory_edition.py` keep it in sync and inside the rules; CI validates both editions.
+
+### Fixed
+
+- `gitleaks` false positive in `tests/fixture_secrets.py` (example key pieces, allowlisted).
+- CI actions: `actions/checkout` v7, `actions/setup-python` v7.
+
 ## [1.2.1] — 2026-12-11
 
 ### Added

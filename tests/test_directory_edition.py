@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""The directory edition (plugins/cloud-devops-agents) stays in sync and inside the directory's rules
+for non-verified publishers: Markdown, JSON and images only; no hooks, scripts or servers."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ED = os.path.join(ROOT, "plugins", "cloud-devops-agents")
+fails = 0
+
+
+def check(name, ok):
+    global fails
+    print(("ok   " if ok else "FAIL ") + name)
+    fails += not ok
+
+
+p = subprocess.run(
+    [sys.executable, os.path.join(ROOT, "scripts", "build_directory_edition.py"), "--check"],
+    capture_output=True,
+    text=True,
+    check=False,
+)
+check("edition is in sync with the full plugin", p.returncode == 0)
+
+files = [os.path.join(d, f) for d, _, fs in os.walk(ED) for f in fs]
+rel = [os.path.relpath(f, ED) for f in files]
+check(
+    "only Markdown, JSON, LICENSE and PNG files",
+    all(r.endswith((".md", ".json", ".png")) or r == "LICENSE" for r in rel),
+)
+check(
+    "no hooks, scripts, servers or settings",
+    not any(re.search(r"(^|/)(hooks|scripts|bin|\.mcp\.json|settings\.json)", r) for r in rel),
+)
+check("no CLAUDE.md or AGENTS.md", not any(os.path.basename(r).lower() in ("claude.md", "agents.md") for r in rel))
+check("no file starts with #!", not any(open(f, "rb").read(2) == b"#!" for f in files))
+text_bytes = sum(os.path.getsize(f) for f in files if not f.endswith(".png"))
+check(f"text files under 500 KiB together ({text_bytes // 1024} KiB)", text_bytes < 500 * 1024)
+
+manifest = json.load(open(os.path.join(ED, ".claude-plugin", "plugin.json")))
+check(
+    "manifest has no component or command fields",
+    not set(manifest) & {"hooks", "mcpServers", "lspServers", "commands", "experimental", "userConfig"},
+)
+check("icon present", os.path.isfile(os.path.join(ED, ".claude-plugin", "icon.png")))
+
+for r in rel:
+    if r.startswith("agents/"):
+        head = open(os.path.join(ED, r)).read().split("\n---\n", 1)[0]
+        keys = {ln.split(":", 1)[0] for ln in head.splitlines()[1:] if ":" in ln}
+        check(f"{r}: only name/description/tools/model frontmatter", keys <= {"name", "description", "tools", "model"})
+
+risky = re.compile(
+    r"\|\s*(ba)?sh\b|base64 -d|\bnpm (ci|i|install)\b|\bpip3? install\b|\bpipx install\b|\bnpx\b|\buvx\b"
+)
+hits = [
+    f"{r}:{i}"
+    for r in rel
+    if r.endswith(".md")
+    for i, ln in enumerate(open(os.path.join(ED, r)), 1)
+    if risky.search(ln)
+]
+check("no install, pipe-to-shell or decode commands in text" + (f" ({', '.join(hits[:5])})" if hits else ""), not hits)
+
+print("directory edition: all passed" if not fails else f"directory edition: {fails} failed")
+sys.exit(1 if fails else 0)
