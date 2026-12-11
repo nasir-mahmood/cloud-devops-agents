@@ -1,7 +1,7 @@
 {
   "extraKnownMarketplaces": {
     "cloud-devops-agents": {
-      "source": { "source": "github", "repo": "<github-owner>/cloud-devops-agents" }
+      "source": { "source": "github", "repo": "nasir-mahmood/cloud-devops-agents" }
     }
   },
   "enabledPlugins": {
