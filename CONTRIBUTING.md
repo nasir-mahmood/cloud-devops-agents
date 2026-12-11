@@ -16,4 +16,5 @@
 9. Release: `python3 scripts/check_version.py --set X.Y.Z` (SemVer; updates VERSION, plugin.json, marketplace.json), add the CHANGELOG entry, tag `vX.Y.Z`.
 10. First push of a fork: `python3 scripts/set_owner.py <github-user>`.
 11. After changing agents, skills or `plugin.json`: `python3 scripts/build_directory_edition.py` (CI checks the directory edition is in sync).
-12. Code style: `docs/coding-standards.md`.
+12. CI: `ci` (about 1 minute: lint, both editions, fast tests, gitleaks) runs on every push; `ci-full` (all tests with scanners, installer simulation) runs on pull requests, on changes to code it covers, on release tags, weekly and on demand (`gh workflow run ci-full`).
+13. Code style: `docs/coding-standards.md`.

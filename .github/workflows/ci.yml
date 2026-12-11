@@ -1,4 +1,6 @@
-# CI for this plugin repo. Free on public repos; private repos use free-plan minutes (~2 min per run).
+# Fast CI (about 1 minute) on every push and pull request: lint, both plugin editions, secret scan, fast tests.
+# The heavy tests (scanners, installer simulation) are in ci-full.yml: every pull request, every change to code
+# they cover, every release tag and weekly, so nothing is dropped.
 name: ci
 
 on:
@@ -25,6 +27,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Install linters
         run: pip install --quiet ruff yamllint
       - name: Python lint (ruff)
@@ -54,9 +58,9 @@ jobs:
           python3 scripts/build_directory_edition.py --check
           npx --yes @anthropic-ai/claude-code plugin validate plugins/cloud-devops-agents
 
-  test:
+  test-fast:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -65,9 +69,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Install free scanners and test tools
-        run: pip install --quiet pytest checkov hadolint-py actionlint-py mcp
-      - name: All tests (pytest runs every tests/test_*.py and tests/test_install.sh)
-        run: pytest -q --junitxml=test-results.xml
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install pytest
+        run: pip install --quiet pytest
+      - name: Fast tests (guards, run record, learning, MCP server, dashboard, editions; no scanners)
+        run: pytest -q -k "not test_install and not test_run_checks and not test_skill_fixtures and not test_verification"
       - name: Scan for secrets (gitleaks)
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --no-banner --redact --config /repo/.gitleaks.toml

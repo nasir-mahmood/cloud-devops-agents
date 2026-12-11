@@ -47,3 +47,4 @@ Upper-case file names are allowed **only** for this list.
 
 - Policies: `policies/<target>/<topic>.rego` (kebab-case, Rego v1, `package main` for conftest).
 - Directory listing icon: `.claude-plugin/icon.png` (square PNG, 1024 px).
+- CI tool list: `.github/requirements-ci.txt` (pip format, used only by `ci-full.yml`).

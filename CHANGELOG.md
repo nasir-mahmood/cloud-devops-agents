@@ -10,6 +10,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versions: [S
 - The edition's manifest leaves out `network` (not accepted from non-verified publishers) and has its own description, since it has no hooks or scanner tooling.
 - `scripts/build_directory_edition.py` builds it from the full plugin (one source of truth); `--check` and `tests/test_directory_edition.py` keep it in sync and inside the rules; CI validates both editions.
 
+### Changed
+
+- CI split: `ci` (about 1 minute) on every push runs lint, both editions, gitleaks and the fast tests; `ci-full` runs every test with the scanners on pull requests, on changes to code it covers, on release tags, weekly and on demand. pip downloads are cached.
+
 ### Fixed
 
 - `gitleaks` false positive in `tests/fixture_secrets.py` (example key pieces, allowlisted).

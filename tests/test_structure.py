@@ -97,6 +97,7 @@ FIXED = {
     "pyproject.toml",
     "conftest.py",
     "icon.png",
+    "requirements-ci.txt",
     "fixture_secrets.py",
     ".editorconfig",
     ".pre-commit-config.yaml",

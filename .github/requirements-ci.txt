@@ -1,0 +1,6 @@
+# Free scanners and test tools for the full test run (ci-full.yml). The plugin itself needs none of these.
+pytest
+checkov
+hadolint-py
+actionlint-py
+mcp
