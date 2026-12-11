@@ -61,7 +61,8 @@ chmod +x "$TMP/bin/brew" "$TMP/bin/sw_vers"
 DEVOPS_INSTALL_OS=Darwin SHELL=/bin/zsh run --k8s-tools
 check 'macOS: detected and uses Homebrew' 'grep -q "OS: macOS 15.1" "$TMP/out.txt" && grep -q "Homebrew 4.4.0" "$TMP/out.txt"'
 check 'macOS: missing scanners via brew, never pipx/apt' '! grep -q "with pipx" "$TMP/out.txt" && ! grep -q "apt-get" "$TMP/out.txt" && { have_all=1; for s in checkov hadolint actionlint cfn-lint; do command -v $s >/dev/null || grep -q "brew install --quiet $s" "$HOME/calls.log" || have_all=0; done; [ $have_all -eq 1 ]; }'
-check 'macOS: k8s tools via brew' 'grep -q "brew install --quiet kubernetes-cli" "$HOME/calls.log" && grep -q "brew install --quiet conftest" "$HOME/calls.log"'
+# CI runners already have kubectl/helm/kind: a tool counts if it was found OR installed with brew
+check 'macOS: k8s tools via brew' 'ok_all=1; for pair in kind:kind kubectl:kubernetes-cli helm:helm kubeconform:kubeconform conftest:conftest trivy:trivy; do c=${pair%%:*}; f=${pair##*:}; command -v "$c" >/dev/null || grep -q "brew install --quiet $f" "$HOME/calls.log" || ok_all=0; done; [ "$ok_all" -eq 1 ] && ! grep -q "dl.k8s.io\|github.com/.*/releases" "$HOME/calls.log"'
 check 'macOS: PATH added to ~/.zshrc' 'grep -q ".local/bin" "$HOME/.zshrc"'
 check 'macOS: plugin registered' 'grep -q "plugin installed" "$TMP/out.txt"'
 rm -f "$TMP/bin/brew"
