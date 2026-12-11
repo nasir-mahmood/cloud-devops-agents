@@ -1,0 +1,35 @@
+{
+  "name": "cloud-devops-agents",
+  "displayName": "Cloud DevOps Agents",
+  "version": "1.2.0",
+  "description": "AWS DevOps and cloud engineer agents for Claude Code and Codex: a Tech Lead, Platform, Release and SRE agents plus an independent QA/DevSecOps reviewer, with 24 skills for AWS (EKS, ECS, Lambda, IAM, cost/FinOps, CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker and CI/CD. Free scanners, policy checks, human-only approvals and safety guardrails. No API keys.",
+  "author": {
+    "name": "Nasir Mahmood",
+    "url": "https://github.com/nasir-mahmood"
+  },
+  "homepage": "https://github.com/nasir-mahmood/cloud-devops-agents",
+  "repository": "https://github.com/nasir-mahmood/cloud-devops-agents",
+  "license": "MIT",
+  "keywords": [
+    "aws",
+    "devops",
+    "cloud-engineering",
+    "terraform",
+    "kubernetes",
+    "eks",
+    "ecs",
+    "lambda",
+    "finops",
+    "iam",
+    "cloudformation",
+    "cdk",
+    "helm",
+    "docker",
+    "github-actions",
+    "ci-cd",
+    "devsecops",
+    "sre",
+    "well-architected",
+    "multi-agent"
+  ]
+}

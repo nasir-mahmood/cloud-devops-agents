@@ -1,0 +1,32 @@
+---
+name: dependency-updates
+description: Update and pin dependencies safely - base images, GitHub Actions, Terraform providers/modules, Helm charts, language packages - with Renovate/Dependabot config and one reviewable change at a time. Use for "update dependencies", "pin versions", "set up Dependabot/Renovate", "fix a vulnerable package".
+---
+# Dependency updates
+
+## Pin first
+
+| Kind | Pin as |
+|---|---|
+| Container base image | `image:tag@sha256:<digest>` for prod; at least an exact tag |
+| GitHub Actions | full commit SHA + `# vX.Y.Z` comment |
+| Terraform | `required_version`; providers `~> X.Y`; commit `.terraform.lock.hcl`; modules `?ref=vX.Y.Z` or a registry `version` |
+| Helm chart deps | exact `version` in `Chart.yaml` + `Chart.lock` |
+| npm / pip / go | lockfile committed (`package-lock.json`, `poetry.lock`/`requirements.txt` with hashes, `go.sum`); CI uses `npm ci` |
+
+## Update safely
+
+1. One dependency, or one group of related ones, per change. Read the release notes and changelog for breaking changes.
+2. Patch and minor versions in a group; majors on their own, with the migration steps written down.
+3. Check the digest or SHA really belongs to the tag (`git ls-remote <repo> refs/tags/<tag>`, `docker buildx imagetools inspect <image:tag>`).
+4. Run the checks (`devops-checks`, the project's tests); scan images with `trivy image` (`devops-checks --image <name>`).
+5. Rollback is reverting the change. Say so in the handoff.
+
+## Automate (free)
+
+- Dependabot: `.github/dependabot.yml` with `package-ecosystem` entries (github-actions, docker, npm, pip, terraform), a `schedule.interval: weekly` and `groups` for minor/patch.
+- Or Renovate: `renovate.json` with `extends: ["config:recommended"]`, `pinDigests: true` for docker and actions, and `minimumReleaseAge: "3 days"`.
+
+## Never
+
+Float to `latest`, `main` or `*`. Never update without a lockfile, or mix a dependency update with feature changes.

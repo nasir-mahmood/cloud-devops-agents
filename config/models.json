@@ -1,0 +1,94 @@
+{
+  "_comment": "Model registry + routing rules. Edit 'available' to match what /model shows on your plan. Aliases always resolve to the latest model of that tier.",
+  "available": {
+    "haiku": true,
+    "sonnet": true,
+    "opus": false
+  },
+  "tier_order": [
+    "haiku",
+    "sonnet",
+    "opus"
+  ],
+  "agents": {
+    "tech-lead": {
+      "default": "haiku",
+      "max": "sonnet"
+    },
+    "sre": {
+      "default": "haiku",
+      "max": "sonnet"
+    },
+    "platform-engineer": {
+      "default": "sonnet",
+      "max": "opus",
+      "min": "haiku"
+    },
+    "qa-auditor": {
+      "default": "sonnet",
+      "max": "opus",
+      "min": "sonnet"
+    },
+    "release-engineer": {
+      "default": "sonnet",
+      "max": "opus",
+      "min": "haiku"
+    }
+  },
+  "unknown_agent_default": "sonnet",
+  "rules": {
+    "downgrade_keywords": [
+      "fmt",
+      "format",
+      "typo",
+      "rename",
+      "add tag",
+      "add label",
+      "list ",
+      "show ",
+      "status",
+      "version",
+      "readme",
+      "comment"
+    ],
+    "upgrade_keywords": [
+      "root cause",
+      "intermittent",
+      "race condition",
+      "migration",
+      "migrate",
+      "architecture",
+      "multi-account",
+      "multi-region",
+      "iam policy",
+      "security group",
+      "network",
+      "vpc",
+      "refactor",
+      "design",
+      "production incident",
+      "outage",
+      "rca"
+    ],
+    "high_risk_keywords": [
+      "terraform apply",
+      "production",
+      "prod ",
+      "iam",
+      "kubectl apply",
+      "deploy",
+      "risk: t2",
+      "risk t2",
+      "risk=t2",
+      "tier t2"
+    ],
+    "retry_keywords": [
+      "retry",
+      "previous attempt failed",
+      "reviewer findings",
+      "verdict: fail"
+    ],
+    "long_prompt_chars": 2500,
+    "short_prompt_chars": 400
+  }
+}

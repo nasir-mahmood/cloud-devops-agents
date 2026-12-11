@@ -1,0 +1,41 @@
+[project]
+name = "cloud-devops-agents"
+dynamic = ["version"]
+description = "Local-first multi-agent DevOps orchestrator plugin for Claude Code and Codex"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []  # runtime is standard library only
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PL"]
+ignore = [
+  "E501",      # long lines allowed where splitting hurts readability (regex tables)
+  "E702", "E701",  # compact one-liners in small CLIs
+  "S603", "S607",  # subprocess with argv lists is the design (no shell=True)
+  "S101",      # assert in tests
+  "S310",      # urllib only to localhost in tests
+  "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2004",  # rule tables are long by nature
+  "PLW0603",   # module-level config in CLIs
+  "SIM115",    # short open() in CLIs
+  "B904",
+  "E741",      # short loop names (l, f) in compact parsers
+  "PLW2901",   # normalising a loop variable in place is intentional
+  "PLC0415",   # lazy imports keep hook start-up fast
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B", "PLR0917"]
+"hooks/*" = ["E402"]
+"scripts/*" = ["E402"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["pytest_*.py"]  # test_*.py are scripts, collected by tests/conftest.py

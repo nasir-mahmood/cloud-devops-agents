@@ -1,0 +1,4 @@
+image: node:latest
+deploy:
+  script:
+    - curl -s https://example.com/deploy.sh | bash

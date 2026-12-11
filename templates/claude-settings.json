@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "cloud-devops-agents": {
+      "source": { "source": "github", "repo": "<github-owner>/cloud-devops-agents" }
+    }
+  },
+  "enabledPlugins": {
+    "cloud-devops-agents@cloud-devops-agents": true
+  }
+}

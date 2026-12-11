@@ -1,0 +1,35 @@
+# Creates a GitHub release when you push a version tag (git tag v1.0.0 && git push origin v1.0.0).
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write  # create the release; nothing else
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tag matches VERSION
+        run: |
+          test "v$(cat VERSION)" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != VERSION $(cat VERSION)"; exit 1; }
+          python3 scripts/check_version.py
+      - name: Release notes from CHANGELOG
+        run: awk -v v="$(cat VERSION)" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md > notes.md
+      - name: Create release with the plugin zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git archive --format=zip --prefix=cloud-devops-agents/ -o "cloud-devops-agents-$GITHUB_REF_NAME.zip" HEAD
+          # slim package for claude.ai chat uploads: manifest + skills + README + LICENSE (no hooks or scripts)
+          git archive --format=zip -o "cloud-devops-agents-chat-$GITHUB_REF_NAME.zip" HEAD .claude-plugin skills README.md LICENSE
+          gh release create "$GITHUB_REF_NAME" "cloud-devops-agents-$GITHUB_REF_NAME.zip" "cloud-devops-agents-chat-$GITHUB_REF_NAME.zip" \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md

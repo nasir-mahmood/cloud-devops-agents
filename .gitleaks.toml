@@ -1,0 +1,7 @@
+# Fake secrets in test fixtures are intentional (secrets-hygiene and injection tests).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "test fixtures"
+paths = ['''tests/fixtures/''']

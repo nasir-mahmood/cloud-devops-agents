@@ -1,0 +1,32 @@
+{
+  "name": "cloud-devops-agents",
+  "owner": {
+    "name": "Nasir Mahmood",
+    "url": "https://github.com/nasir-mahmood"
+  },
+  "metadata": {
+    "description": "Cloud DevOps Agents: AWS DevOps and cloud engineer agents for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "cloud-devops-agents",
+      "source": "./",
+      "description": "AWS DevOps & cloud engineer team: Tech Lead, Platform, Release, SRE and an independent QA reviewer; 24 skills for AWS, Terraform, Kubernetes and CI/CD; free scanners and human-only approvals.",
+      "category": "devops",
+      "author": {
+        "name": "Nasir Mahmood"
+      },
+      "homepage": "https://github.com/nasir-mahmood/cloud-devops-agents",
+      "keywords": [
+        "aws",
+        "devops",
+        "terraform",
+        "kubernetes",
+        "eks",
+        "finops",
+        "ci-cd",
+        "devsecops"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+- hosts: web
+  become: true
+  tasks:
+    - shell: apt-get install -y nginx
+    - service: name=nginx state=restarted

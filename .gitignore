@@ -1,0 +1,14 @@
+.devops/
+__pycache__/
+*.pyc
+tfplan
+*.tfstate*
+.terraform/
+.env
+dist/
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+test-results.xml
+tests/fixtures/skills/secrets-hygiene/settings.py

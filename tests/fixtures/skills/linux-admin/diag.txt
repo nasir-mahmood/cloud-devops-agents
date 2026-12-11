@@ -1,0 +1,17 @@
+$ df -h
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p1   30G   29G  512M  99% /
+tmpfs           2.0G     0  2.0G   0% /dev/shm
+$ du -xh /var --max-depth=1 | sort -h | tail -3
+1.2G    /var/cache
+3.1G    /var/lib
+18G     /var/log
+$ du -xh /var/log --max-depth=1 | sort -h | tail -2
+1.1G    /var/log/nginx
+16G     /var/log/journal
+$ systemctl --failed
+  UNIT          LOAD   ACTIVE SUB    DESCRIPTION
+● nginx.service loaded failed failed A high performance web server
+$ journalctl -u nginx --no-pager | tail -2
+nginx[812]: nginx: [emerg] open() "/var/run/nginx.pid" failed (28: No space left on device)
+systemd[1]: nginx.service: Failed with result 'exit-code'.

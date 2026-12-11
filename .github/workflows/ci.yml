@@ -1,0 +1,69 @@
+# CI for this plugin repo. Free on public repos; private repos use free-plan minutes (~2 min per run).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Dependabot (.github/dependabot.yml) keeps these updated; pin to commit SHAs for stricter supply-chain security.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install linters
+        run: pip install --quiet ruff yamllint
+      - name: Python lint (ruff)
+        run: ruff check . && ruff format --check .
+      - name: Version is consistent (VERSION, plugin.json, marketplace.json, CHANGELOG)
+        run: python3 scripts/check_version.py
+      - name: YAML lint
+        run: yamllint -s .
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2@0.17.2 "**/*.md" "#tests/fixtures" "#node_modules"
+      - name: Shell lint (shellcheck)
+        run: shellcheck -S warning install.sh tests/test_install.sh
+      - name: Lint workflows (actionlint)
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color
+
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate plugin + marketplace (claude plugin validate)
+        run: npx --yes @anthropic-ai/claude-code plugin validate .
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install free scanners and test tools
+        run: pip install --quiet pytest checkov hadolint-py actionlint-py mcp
+      - name: All tests (pytest runs every tests/test_*.py and tests/test_install.sh)
+        run: pytest -q --junitxml=test-results.xml
+      - name: Scan for secrets (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --no-banner --redact --config /repo/.gitleaks.toml

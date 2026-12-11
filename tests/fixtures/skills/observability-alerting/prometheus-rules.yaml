@@ -1,0 +1,12 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: api-alerts
+spec:
+  groups:
+    - name: api
+      rules:
+        - alert: AnyError
+          expr: http_requests_total{code="500"} > 0
+          labels:
+            severity: critical

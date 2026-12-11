@@ -1,0 +1,6 @@
+# Default reviewer for every change
+* @nasir-mahmood
+
+# Safety-critical paths
+/hooks/ @nasir-mahmood
+/policies/ @nasir-mahmood
