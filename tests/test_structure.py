@@ -85,6 +85,7 @@ FIXED = {
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
+    "PRIVACY.md",
     "LICENSE",
     "Dockerfile",
     ".gitignore",

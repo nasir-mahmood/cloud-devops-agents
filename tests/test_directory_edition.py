@@ -44,7 +44,7 @@ check(f"text files under 500 KiB together ({text_bytes // 1024} KiB)", text_byte
 
 manifest = json.load(open(os.path.join(ED, ".claude-plugin", "plugin.json")))
 check(
-    "manifest has no component or command fields",
+    "manifest has no component, command or network fields",
     not set(manifest)
     & {
         "hooks",
@@ -54,12 +54,20 @@ check(
         "experimental",
         "userConfig",
         "network",
-        "icon",
-        "documentationUrl",
-        "supportUrl",
     },
 )
-check("icon present", os.path.isfile(os.path.join(ED, ".claude-plugin", "icon.png")))
+check(
+    "icon present and named in the manifest (the listing reads it)",
+    os.path.isfile(os.path.join(ED, ".claude-plugin", "icon.png"))
+    and manifest.get("icon") == "./.claude-plugin/icon.png",
+)
+check(
+    "listing links set",
+    all(
+        manifest.get(k, "").startswith("https://")
+        for k in ("supportUrl", "documentationUrl", "privacyPolicyUrl", "termsOfServiceUrl")
+    ),
+)
 
 for r in rel:
     if r.startswith("agents/"):

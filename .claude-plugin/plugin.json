@@ -13,6 +13,8 @@
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/nasir-mahmood/cloud-devops-agents#readme",
   "supportUrl": "https://github.com/nasir-mahmood/cloud-devops-agents/issues",
+  "privacyPolicyUrl": "https://github.com/nasir-mahmood/cloud-devops-agents/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/nasir-mahmood/cloud-devops-agents/blob/main/LICENSE",
   "keywords": [
     "aws",
     "devops",

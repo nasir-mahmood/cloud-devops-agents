@@ -33,6 +33,11 @@ MANIFEST_KEYS = (
     "repository",
     "license",
     "keywords",
+    "icon",
+    "documentationUrl",
+    "supportUrl",
+    "privacyPolicyUrl",
+    "termsOfServiceUrl",
 )
 
 EDITION_DESCRIPTION = (
@@ -135,6 +140,7 @@ def build(out: str) -> None:
     os.makedirs(os.path.join(out, ".claude-plugin"))
     src_manifest = json.load(open(os.path.join(ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8"))
     manifest = {k: src_manifest[k] for k in MANIFEST_KEYS if k in src_manifest}
+    manifest["icon"] = "./.claude-plugin/icon.png"
     manifest["description"] = EDITION_DESCRIPTION
     with open(os.path.join(out, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)

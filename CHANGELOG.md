@@ -12,6 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versions: [S
 
 ### Changed
 
+- Listing: the edition names its icon again (the listing reads the field) and sets support, documentation, privacy policy (`PRIVACY.md`: no data collected or sent) and terms (MIT license) links.
 - CI split: `ci` (about 1 minute) on every push runs lint, both editions, gitleaks and the fast tests; `ci-full` runs every test with the scanners on pull requests, on changes to code it covers, on release tags, weekly and on demand. pip downloads are cached.
 
 ### Fixed
