@@ -96,6 +96,7 @@ FIXED = {
     "PULL_REQUEST_TEMPLATE.md",
     "pyproject.toml",
     "conftest.py",
+    "icon.png",
     "fixture_secrets.py",
     ".editorconfig",
     ".pre-commit-config.yaml",

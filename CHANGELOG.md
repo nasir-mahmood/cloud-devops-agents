@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versions: [SemVer](https://semver.org/).
 
+## [1.2.1] — 2026-12-11
+
+### Added
+
+- Directory listing icon (`.claude-plugin/icon.png`), `documentationUrl`, `supportUrl`, and `network.hosts` declaring the hosts the skills reach through the user's own CLIs (AWS, GCP, Azure, GitHub). The plugin itself sends nothing.
+
+### Fixed
+
+- Repo links and the team settings template point to `nasir-mahmood/cloud-devops-agents`.
+
 ## [1.2.0] — 2026-12-08
 
 ### Changed
