@@ -4,4 +4,8 @@ useDefault = true
 
 [allowlist]
 description = "test fixtures"
-paths = ['''tests/fixtures/''']
+paths = [
+  '''tests/fixtures/''',
+  # builds the fixture above from AWS's published example key pieces at test time (not a real credential)
+  '''tests/fixture_secrets\.py''',
+]
