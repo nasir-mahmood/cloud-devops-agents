@@ -14,7 +14,7 @@ Start with `aws-readonly` (identity, region). Check **every enabled region**: wa
 | Compute Optimizer (if opted in) | `aws compute-optimizer get-ec2-instance-recommendations`, `get-ebs-volume-recommendations`, `get-lambda-function-recommendations` |
 | Budgets | `aws budgets describe-budgets --account-id <id>` |
 
-Cost Explorer (`aws ce ...`) costs $0.01 per request, so the guard asks first. Prefer the Billing console, or ask the user for a cost export.
+Cost Explorer (`aws ce ...`) costs $0.01 per request, so ask the user before using it. Prefer the Billing console, or ask the user for a cost export.
 
 ## 2. Waste checks (describe calls, free)
 

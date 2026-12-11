@@ -34,4 +34,4 @@ Also: hardcoded credentials, `0.0.0.0/0` ingress (except public 80/443), public 
 
 ## 4. Never
 
-Run `apply`, `destroy`, `import` (CLI), `state rm/mv/push` yourself: the safety hook asks the human (destroy is blocked). Real changes go through an approved plan file.
+Run `apply`, `destroy`, `import` (CLI), `state rm/mv/push` yourself: ask the user and let them run it; never run `destroy`. Real changes go through an approved plan file.

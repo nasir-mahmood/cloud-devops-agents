@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versions: [SemVer](https://semver.org/).
 
+## [1.3.1] — 2026-12-11
+
+### Fixed
+
+- Directory edition, after the directory's policy check ("a safety or privacy claim that the tools contradict"): the listing and README now state that the edition is instructions only and enforces nothing (agents have Bash; Claude Code's permission settings decide what runs), and every claim of a safety hook, guard or router was reworded in its skills and agents. `PRIVACY.md` says the same.
+
 ## [1.3.0] — 2026-12-11
 
 ### Added

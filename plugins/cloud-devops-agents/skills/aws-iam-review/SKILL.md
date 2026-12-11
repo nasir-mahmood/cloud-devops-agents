@@ -31,4 +31,4 @@ description: Review AWS IAM for least privilege, read-only - wildcard policies, 
 ## Report
 
 Findings ranked Critical/High/Medium, each with: principal · permission · why it's risky · least-privilege fix (a policy snippet) · how to verify.
-IAM changes are always for the user to apply. The guard blocks `aws iam` write calls by agents.
+IAM changes are always for the user to apply. Never run `aws iam` write calls yourself.

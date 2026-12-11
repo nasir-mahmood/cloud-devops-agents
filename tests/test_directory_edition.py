@@ -87,5 +87,18 @@ hits = [
 ]
 check("no install, pipe-to-shell or decode commands in text" + (f" ({', '.join(hits[:5])})" if hits else ""), not hits)
 
+claims = re.compile(r"safety hook|the guard\b|router hook|human-only|never changes anything", re.I)
+claim_hits = [
+    r for r in rel if r.endswith(".md") and r != "README.md" and claims.search(open(os.path.join(ED, r)).read())
+]
+check(
+    "no hook or guard claims outside the README" + (f" ({', '.join(claim_hits)})" if claim_hits else ""), not claim_hits
+)
+readme = open(os.path.join(ED, "README.md")).read()
+check(
+    "listing says the edition enforces nothing",
+    "enforces nothing" in manifest["description"] and "enforces nothing" in readme,
+)
+
 print("directory edition: all passed" if not fails else f"directory edition: {fails} failed")
 sys.exit(1 if fails else 0)

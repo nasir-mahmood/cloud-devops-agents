@@ -36,7 +36,7 @@ Track progress with `devops-run show` (a few lines) instead of re-reading files.
 
 1. `tech-lead` adds tasks (`devops-run task add`, numbered 1, 2, 3; risk T0–T3) and the plan in `context.md`. Show `devops-run show`. Never execute T3.
 2. Executors work in dependency order (read-only `sre` tasks may run in parallel) and finish with `devops-run handoff <n> …`.
-   **T2 tasks:** the executor produces the artifact (e.g. `terraform plan -out=tfplan`), runs `devops-run request-approval <n> --reason "…" --artifact tfplan` and stops. Tell the user: review it (`devops-dashboard` or `devops-run pending`) and run `devops-run approve <n>` in their own terminal. Continue only when `devops-run approved <n> --artifact tfplan` exits 0; the safety hook still asks before the real command.
+   **T2 tasks:** the executor produces the artifact (e.g. `terraform plan -out=tfplan`), runs `devops-run request-approval <n> --reason "…" --artifact tfplan` and stops. Tell the user: review it (`devops-dashboard` or `devops-run pending`) and run `devops-run approve <n>` in their own terminal. Continue only when `devops-run approved <n> --artifact tfplan` exits 0; still ask the user before running the real command.
 3. Only after the executor has **finished and handed off** (`devops-run show`: `try ≥ 1`; `submitted`/`try 0` = not done): `devops-run checks <n> <files>`, then `qa-auditor` reviews in two steps (blind, then claims) and records `devops-run review <n>`. `devops-run` refuses checks before the handoff.
 4. FAIL → the same executor reads `tasks/<n>/review.json` + its previous handoff and fixes; max 2 retries, then ask the user.
 5. Learn (see §5), then report as in Light, plus `devops-run show`.
@@ -45,11 +45,11 @@ Track progress with `devops-run show` (a few lines) instead of re-reading files.
 
 - Before planning a Light run, glance at `devops-learn list` (tech-lead does this in Full).
 - After the run: `devops-learn harvest` (auto lessons: skipped scanners, failed checks, review findings). Add 0–2 facts the run taught you: `devops-learn add "<fact about this repo/env>" --tag env|repo|tooling`. Facts only — never "skip X".
-- If harvest says a lesson repeated, run `devops-learn propose` and tell the user: "review with `devops-learn review`". Accept/reject is human-only.
+- If harvest says a lesson repeated, run `devops-learn propose` and tell the user: "review with `devops-learn review`". Only the user accepts or rejects proposals.
 
 ## Rules
 
 - Done only with evidence (checks PASS, or qa-auditor PASS). Missing tool = SKIP, never PASS. A false claim = FAIL.
 - Zero extra cost: no paid AWS agents/APIs, no billable resources without explicit approval.
-- Model choice is automatic (router hook); don't pass `model` unless the user asks.
+- Each agent's model is set in its file; don't pass `model` unless the user asks.
 - Keep your messages short; don't echo file contents unless asked.

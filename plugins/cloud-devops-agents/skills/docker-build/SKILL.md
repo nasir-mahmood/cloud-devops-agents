@@ -20,4 +20,4 @@ description: Write, review or fix Dockerfiles and container images - small, secu
 2. `checkov -f Dockerfile --framework dockerfile --quiet --compact`
 3. `docker build -t app:test .` then `docker image ls app:test` (size) and, if installed, `trivy image --severity HIGH,CRITICAL app:test`.
 
-`docker push`, `docker system prune` need human approval (safety hook).
+`docker push`, `docker system prune` need the user's approval: ask before running them.

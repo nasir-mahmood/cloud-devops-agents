@@ -11,4 +11,4 @@ description: Inspect an Azure subscription read-only - identity, resources, AKS,
 5. What changed: `az monitor activity-log list --offset 24h --query "[].{op:operationName.value,status:status.value,who:caller,time:eventTimestamp}" -o table`
 6. AKS workloads: `az aks get-credentials` changes local kubeconfig → ask first; then use `kubernetes-triage`.
 
-Only `list`, `show`, `get` commands. Any `create`, `update`, `set`, `delete`, `start/stop/restart`, role assignment or deployment is stopped by the safety hook (deletes of groups, clusters, databases and role changes are blocked).
+Only `list`, `show`, `get` commands. Any `create`, `update`, `set`, `delete`, `start/stop/restart`, role assignment or deployment is for the user to run or approve: ask first, and never run deletes of groups, clusters or databases or role changes yourself.

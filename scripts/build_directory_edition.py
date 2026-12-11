@@ -43,9 +43,10 @@ MANIFEST_KEYS = (
 EDITION_DESCRIPTION = (
     "AWS DevOps and cloud engineer agents for Claude Code: Tech Lead, Platform, Release and SRE agents plus an "
     "independent QA/DevSecOps reviewer, with 24 skills for AWS (EKS, ECS, Lambda, IAM, cost/FinOps, "
-    "CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker and CI/CD. Work is "
-    "checked with the scanners you have installed and reviewed before it is called done; changes to real systems "
-    "wait for your approval. No extra services or sign-ups needed."
+    "CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker and CI/CD. "
+    "This edition is instructions only: it enforces nothing. Read-only rules and approval steps are guidance to the "
+    "agents, which can run shell commands; Claude Code's permission settings decide what actually runs. "
+    "Enforced guards are in the full edition on GitHub."
 )
 
 TOOLKIT_NOTE = (
@@ -64,8 +65,36 @@ ORCHESTRATE_COMMANDS = (
     "`context.md`.\n"
 )
 
-# Wording that the directory's scanner reads as install/download/decode commands, in the edition only.
+# Wording that the directory's scanner reads as install/download/decode commands, in the edition only,
+# and claims that rely on the full edition's hooks (the edition has none, so it must not promise them).
 REPLACEMENTS = [
+    (
+        "are stopped by the safety hook (project/cluster/database deletes and IAM changes are blocked).",
+        "are for the user to run or approve: ask first, and never run project, cluster or database deletes or IAM changes yourself.",
+    ),
+    (
+        "is stopped by the safety hook (deletes of groups, clusters, databases and role changes are blocked).",
+        "is for the user to run or approve: ask first, and never run deletes of groups, clusters or databases or role changes yourself.",
+    ),
+    ("need human approval (safety hook).", "need the user's approval: ask before running them."),
+    ("so the guard asks first.", "so ask the user before using it."),
+    ("need human approval via the safety hook.", "need the user's approval: ask before running them."),
+    ("the safety hook asks the human (destroy is blocked).", "ask the user and let them run it; never run `destroy`."),
+    ("The safety hook will stop these for approval.", "Ask the user before any of these."),
+    ("; the safety hook still asks before the real command.", "; still ask the user before running the real command."),
+    ("Accept/reject is human-only.", "Only the user accepts or rejects proposals."),
+    (
+        "Model choice is automatic (router hook); don't pass `model` unless the user asks.",
+        "Each agent's model is set in its file; don't pass `model` unless the user asks.",
+    ),
+    ("(the safety hook asks the user)", "(ask the user to do it)"),
+    ("The guard blocks `aws iam` write calls by agents.", "Never run `aws iam` write calls yourself."),
+    ("Read-only diagnosis of", "Diagnosis (instructed to stay read-only) of"),
+    (
+        "Finds root cause with evidence; never changes anything.",
+        "Finds root cause with evidence; instructed never to change anything.",
+    ),
+    ("Full-size runs only. Read-only.", "Full-size runs only. Instructed not to change anything."),
     ("no `curl | sh`", "never pipe a downloaded script into a shell"),
     (
         "`aws iam generate-credential-report`, then `aws iam get-credential-report --query Content --output text | base64 -d`.",
@@ -92,6 +121,8 @@ def frontmatter_split(text: str) -> tuple[list[str], str]:
 
 
 def edition_agent(text: str) -> str:
+    for old, new in REPLACEMENTS:
+        text = text.replace(old, new)
     lines, body = frontmatter_split(text)
     kept = [ln for ln in lines if ln.split(":", 1)[0].strip() in AGENT_KEYS]
     return "---\n" + "\n".join(kept) + "\n---\n" + body.rstrip("\n") + "\n\n" + TOOLKIT_NOTE
@@ -112,7 +143,7 @@ def edition_readme(manifest: dict) -> str:
 {manifest["description"]}
 
 This is the **directory edition**: 5 agents (tech-lead, platform-engineer, release-engineer, sre, qa-auditor) and
-24 skills, with nothing that runs on your machine by itself. The skills cover AWS (EKS, ECS/Fargate, Lambda, IAM,
+24 skills: instructions for Claude, with no code of its own. The skills cover AWS (EKS, ECS/Fargate, Lambda, IAM,
 cost/FinOps, CloudFormation/CDK, networking, Well-Architected), Terraform, Kubernetes, Helm, Docker, CI/CD,
 GitOps, Ansible, incident response and secrets hygiene.
 
@@ -124,11 +155,23 @@ The [full edition]({repo}) adds the safety hooks (command guard, file guard, pro
 the `devops-run` run record with human-only approvals, `devops-checks` with free scanners and policy checks, the
 learning loop, a local practice cluster and an installer for macOS and Linux. Install one edition, not both.
 
-## What this edition runs and sends
+## Safety in this edition: what is missing
 
-Nothing by itself: it has no hooks, scripts or servers. Agents use the tools Claude Code gives them, with your
-permission settings, and may call your own cloud CLIs (AWS, Azure, GCP) with your credentials when a task needs it.
-No data is sent anywhere by the plugin.
+This edition is **instructions only**. It has no hooks, scripts or servers, so it **enforces nothing**:
+
+- "Read-only", "ask the user first" and the T2/T3 approval steps are **instructions** to the agents. Nothing in the
+  plugin blocks a command.
+- The agents have the **Bash** tool (and the engineers **Write/Edit**), so they can run shell commands, including your
+  cloud CLIs (AWS, Azure, Google Cloud), `kubectl`, `terraform` and `git`, with the credentials already on your machine.
+- What actually runs is decided by **your Claude Code permission settings**: keep approval prompts on, and give the
+  agents a **read-only cloud role** for daily work.
+- The command guard, file guard, prompt-injection watch, human-only approvals bound to a plan file and the scanner
+  tooling exist only in the full edition.
+
+## What this edition sends
+
+The plugin itself sends nothing anywhere. Commands the agents run, with your permission, talk to the services they
+are for (for example your AWS account through the AWS CLI), as they would if you ran them yourself.
 
 License: MIT.
 """

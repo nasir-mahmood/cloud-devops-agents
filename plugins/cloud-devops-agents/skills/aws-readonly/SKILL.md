@@ -12,6 +12,6 @@ description: Inspect an AWS account read-only and for free - identity, resources
    - `aws lambda get-function-configuration --function-name <f>`
    - `aws logs filter-log-events --log-group-name <g> --start-time <ms> --limit 50` (free API; avoid `start-query` = Logs Insights, billed per GB)
    - `aws cloudtrail lookup-events --max-results 20`
-4. Do NOT use: Cost Explorer (`aws ce`, $0.01/request), Logs Insights (`aws logs start-query`), AWS DevOps/Security Agent, or any create/modify/delete call. The safety hook will stop these for approval.
+4. Do NOT use: Cost Explorer (`aws ce`, $0.01/request), Logs Insights (`aws logs start-query`), AWS DevOps/Security Agent, or any create/modify/delete call. Ask the user before any of these.
 
 Recommended setup: an AWS profile/role with the `ReadOnlyAccess` managed policy for daily use.

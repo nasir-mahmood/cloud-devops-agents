@@ -11,4 +11,4 @@ description: Inspect a Google Cloud project read-only - identity, compute, GKE, 
 5. Networking: `gcloud compute firewall-rules list`, `gcloud compute networks list`
 6. What changed: `gcloud logging read 'logName:"cloudaudit.googleapis.com%2Factivity"' --freshness=1d --limit=30` (Cloud Logging reads are free within quotas; keep `--limit` small).
 
-Only `list`, `describe`, `get-*`, `read` commands. `create`, `update`, `deploy`, `set`, `delete`, IAM bindings and `gsutil`/`gcloud storage` writes are stopped by the safety hook (project/cluster/database deletes and IAM changes are blocked).
+Only `list`, `describe`, `get-*`, `read` commands. `create`, `update`, `deploy`, `set`, `delete`, IAM bindings and `gsutil`/`gcloud storage` writes are for the user to run or approve: ask first, and never run project, cluster or database deletes or IAM changes yourself.

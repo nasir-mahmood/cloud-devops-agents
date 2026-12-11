@@ -17,4 +17,4 @@ Practice cluster: `devops-lab up` creates a local kind cluster. `devops-checks -
 5. Rollouts: `kubectl rollout status deploy/<d> -n <ns> --timeout=60s`, `kubectl rollout history deploy/<d> -n <ns>`.
 6. Validate manifests without a cluster: `kubeconform -strict -summary <files>`; with a cluster: `kubectl apply --dry-run=server -f <file>`.
 
-Report cause + evidence lines + proposed manifest fix. `apply`, `delete`, `scale`, `rollout restart` need human approval via the safety hook.
+Report cause + evidence lines + proposed manifest fix. `apply`, `delete`, `scale`, `rollout restart` need the user's approval: ask before running them.
