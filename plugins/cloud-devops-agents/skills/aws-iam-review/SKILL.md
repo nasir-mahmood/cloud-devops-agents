@@ -4,6 +4,8 @@ description: Review AWS IAM for least privilege, read-only - wildcard policies, 
 ---
 # AWS IAM review (read-only)
 
+> **In this edition the user runs the scanners.** Don't run or install third-party scanners or local clusters (hadolint, checkov, trivy, tflint, kubeconform, conftest, actionlint, gitleaks, ansible-lint, cfn-lint, cfn-guard, cdk-nag, promtool, kind) yourself. Give the user the exact commands below to run on their machine and use the output they paste back; until then those checks are SKIPPED, never PASS. `terraform`, `helm`, `kubectl`, `docker`, `git` and the cloud CLIs are used as usual, with the user's permission.
+
 ## In code (Terraform, CloudFormation, JSON policies)
 
 - `checkov -d <dir>` (CKV_AWS IAM rules); validate a policy with `aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document file://p.json` (free).

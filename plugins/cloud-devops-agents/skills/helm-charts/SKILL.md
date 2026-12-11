@@ -4,6 +4,8 @@ description: Write, review or fix Helm charts (Chart.yaml, values, templates) an
 ---
 # Helm charts
 
+> **In this edition the user runs the scanners.** Don't run or install third-party scanners or local clusters (hadolint, checkov, trivy, tflint, kubeconform, conftest, actionlint, gitleaks, ansible-lint, cfn-lint, cfn-guard, cdk-nag, promtool, kind) yourself. Give the user the exact commands below to run on their machine and use the output they paste back; until then those checks are SKIPPED, never PASS. `terraform`, `helm`, `kubectl`, `docker`, `git` and the cloud CLIs are used as usual, with the user's permission.
+
 ## Write / fix
 
 - `Chart.yaml`: `apiVersion: v2`, SemVer `version`, `appVersion` = the image tag; pin dependency versions and commit `Chart.lock`.
@@ -15,7 +17,7 @@ description: Write, review or fix Helm charts (Chart.yaml, values, templates) an
 - Add `values.schema.json` for the important values, so wrong types fail at install.
 - Keep logic small. If a template needs a lot of `if`/`range`, split it into a separate template file.
 
-## Check (free; run whichever are installed)
+## Check (free; give the user these commands to run)
 
 1. `helm lint --strict <chart>`
 2. `helm template t <chart> | kubeconform -strict -summary -ignore-missing-schemas`

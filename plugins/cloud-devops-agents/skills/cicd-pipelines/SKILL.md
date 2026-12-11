@@ -4,6 +4,8 @@ description: Create, fix, speed up or harden CI/CD pipelines for any stack (Node
 ---
 # CI/CD pipelines
 
+> **In this edition the user runs the scanners.** Don't run or install third-party scanners or local clusters (hadolint, checkov, trivy, tflint, kubeconform, conftest, actionlint, gitleaks, ansible-lint, cfn-lint, cfn-guard, cdk-nag, promtool, kind) yourself. Give the user the exact commands below to run on their machine and use the output they paste back; until then those checks are SKIPPED, never PASS. `terraform`, `helm`, `kubectl`, `docker`, `git` and the cloud CLIs are used as usual, with the user's permission.
+
 ## 1. Detect the stack (read-only)
 
 | File found | Stack | Build/test commands |

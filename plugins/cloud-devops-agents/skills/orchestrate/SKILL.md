@@ -16,7 +16,7 @@ what each would prove. Don't claim checks passed that you didn't run.
 | Size | When | Who |
 |---|---|---|
 | **Quick** | Read-only question (status, logs, "why did X fail") | delegate once to `sre`; no run record |
-| **Light** | Local edit of 1–2 files that a free scanner covers (Dockerfile, workflow, K8s YAML, small .tf), no real-system change | **you do it yourself** with the matching skill; no subagents |
+| **Light** | Local edit of 1–2 files that a free check covers (Dockerfile, workflow, K8s YAML, small .tf), no real-system change | **you do it yourself** with the matching skill; no subagents |
 | **Full** | 3+ tasks, any T2 step (apply, deploy, push, paid call), unknown cause, or no automatic check | `tech-lead` → `platform-engineer` / `release-engineer` / `sre` → `qa-auditor` |
 
 Unsure? Choose Light; switch to Full if checks fail twice or scope grows.
@@ -29,17 +29,19 @@ answers, acceptance criteria each with a `verify:` command. Per task, the agents
 
 ## 3. Checks
 
-Run whichever free scanners are installed and fit the files: `hadolint`, `checkov`, `actionlint`, `kubeconform`,
-`terraform fmt -check` / `terraform validate`, `tflint`, `cfn-lint`, `ansible-lint`, `helm lint`, `gitleaks`.
-Write each result (PASS, FAIL or SKIPPED with the reason) to `checks.md`. A scanner that is not installed is SKIPPED,
-never PASS; tell the user which ones would add coverage.
+Run the built-in checks that fit the files: `terraform fmt -check` / `terraform validate`, `helm lint`,
+`kubectl apply --dry-run=client`. Don't run or install third-party scanners yourself: give the user the exact
+commands that fit (for example `hadolint`, `checkov`, `actionlint`, `kubeconform`, `tflint`, `cfn-lint`,
+`ansible-lint`, `gitleaks`) to run on their machine, and use the output they paste back. Write each result (PASS,
+FAIL or SKIPPED with the reason) to `checks.md`; a check nobody ran is SKIPPED, never PASS.
 
 ## 4. Light flow
 
 1. Create the run folder and `context.md`.
 2. Edit with the skill, using the Edit/Write tools. If something the task needs is missing (e.g. a lockfile), say so;
    don't add a fallback that installs without the lockfile.
-3. Run the checks; fix and re-run until PASS. At most 3 check runs; if still failing, switch to Full.
+3. Run the built-in checks and give the user the scanner commands; fix what they report. At most 3 rounds; if
+   still failing, switch to Full.
 4. Report: verdict + 3–6 evidence lines + what was not checked.
 
 ## 5. Full flow

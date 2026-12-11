@@ -4,6 +4,8 @@ description: Diagnose Kubernetes problems (CrashLoopBackOff, Pending, ImagePullB
 ---
 # Kubernetes triage (read-only)
 
+> **In this edition the user runs the scanners.** Don't run or install third-party scanners or local clusters (hadolint, checkov, trivy, tflint, kubeconform, conftest, actionlint, gitleaks, ansible-lint, cfn-lint, cfn-guard, cdk-nag, promtool, kind) yourself. Give the user the exact commands below to run on their machine and use the output they paste back; until then those checks are SKIPPED, never PASS. `terraform`, `helm`, `kubectl`, `docker`, `git` and the cloud CLIs are used as usual, with the user's permission.
+
 Practice cluster: a local kind cluster is a safe place for `kubectl apply --dry-run=server`; ask the user before dry-running against any other cluster.
 
 1. Context first: `kubectl config current-context` — confirm it is the intended cluster.

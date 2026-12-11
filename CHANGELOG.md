@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versions: [SemVer](https://semver.org/).
 
+## [1.3.3] — 2026-12-11
+
+- Directory edition: the agents no longer run or install third-party scanners or local clusters. They give the user
+  the exact scanner commands and use the output pasted back; built-in checks (`terraform validate`, `helm lint`,
+  `kubectl --dry-run`) still run. The README no longer links to or asks anyone to install the full edition.
+- Test: every edition file that names a scanner carries the user-runs-it note.
+
 ## [1.3.2] — 2026-12-11
 
 ### Fixed

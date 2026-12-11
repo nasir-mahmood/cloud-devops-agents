@@ -4,7 +4,9 @@ description: Write, review and check AWS CloudFormation templates and AWS CDK ap
 ---
 # AWS CloudFormation and CDK
 
-## Check (free; run whichever are installed)
+> **In this edition the user runs the scanners.** Don't run or install third-party scanners or local clusters (hadolint, checkov, trivy, tflint, kubeconform, conftest, actionlint, gitleaks, ansible-lint, cfn-lint, cfn-guard, cdk-nag, promtool, kind) yourself. Give the user the exact commands below to run on their machine and use the output they paste back; until then those checks are SKIPPED, never PASS. `terraform`, `helm`, `kubectl`, `docker`, `git` and the cloud CLIs are used as usual, with the user's permission.
+
+## Check (free; give the user these commands to run)
 
 1. `cfn-lint <template>`: schema, property and best-practice errors.
 2. `checkov -f <template> --framework cloudformation`: security misconfigurations.

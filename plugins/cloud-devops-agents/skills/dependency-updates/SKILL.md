@@ -4,6 +4,8 @@ description: Update and pin dependencies safely - base images, GitHub Actions, T
 ---
 # Dependency updates
 
+> **In this edition the user runs the scanners.** Don't run or install third-party scanners or local clusters (hadolint, checkov, trivy, tflint, kubeconform, conftest, actionlint, gitleaks, ansible-lint, cfn-lint, cfn-guard, cdk-nag, promtool, kind) yourself. Give the user the exact commands below to run on their machine and use the output they paste back; until then those checks are SKIPPED, never PASS. `terraform`, `helm`, `kubectl`, `docker`, `git` and the cloud CLIs are used as usual, with the user's permission.
+
 ## Pin first
 
 | Kind | Pin as |
@@ -19,7 +21,7 @@ description: Update and pin dependencies safely - base images, GitHub Actions, T
 1. One dependency, or one group of related ones, per change. Read the release notes and changelog for breaking changes.
 2. Patch and minor versions in a group; majors on their own, with the migration steps written down.
 3. Check the digest or SHA really belongs to the tag (`git ls-remote <repo> refs/tags/<tag>`, `docker buildx imagetools inspect <image:tag>`).
-4. Run the checks (the installed scanners, the project's tests); scan images with `trivy image <name>` if trivy is installed.
+4. Run the project's tests; give the user the scanner commands to run (for images, `trivy image <name>`).
 5. Rollback is reverting the change. Say so in the handoff.
 
 ## Automate (free)

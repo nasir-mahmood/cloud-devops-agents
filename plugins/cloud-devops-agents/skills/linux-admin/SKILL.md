@@ -11,7 +11,7 @@ description: Diagnose and administer Linux servers - CPU, memory, disk, processe
 - **Memory:** `free -h`, `ps aux --sort=-%mem | head`,`dmesg -T | grep -i oom`
 - **Disk:** `df -h`, `df -i`, `du -xh / --max-depth=1 2>/dev/null | sort -h | tail`
 - **Services:** `systemctl --failed`, `systemctl status <svc>`, `journalctl -u <svc> --since "1 hour ago" --no-pager | tail -50`
-- **Network:** `ss -tulpn`, `ip a`, `ip r`, `curl -sS -o /dev/null -w "%{http_code}" <url>`
+- **Network:** `ss -tulpn`, `ip a`, `ip r`, `curl -sS -o /dev/null -w "%{http_code}" <url>` (the user's own service only)
 - **Logs:** `journalctl -p err --since today --no-pager | tail -50`,`/var/log/syslog` or `/var/log/messages`
 
 ## Common causes → fix (propose, don't run without approval)

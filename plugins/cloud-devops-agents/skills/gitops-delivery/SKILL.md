@@ -4,6 +4,8 @@ description: GitOps with Argo CD or Flux - repo layout, Application/Kustomizatio
 ---
 # GitOps
 
+> **In this edition the user runs the scanners.** Don't run or install third-party scanners or local clusters (hadolint, checkov, trivy, tflint, kubeconform, conftest, actionlint, gitleaks, ansible-lint, cfn-lint, cfn-guard, cdk-nag, promtool, kind) yourself. Give the user the exact commands below to run on their machine and use the output they paste back; until then those checks are SKIPPED, never PASS. `terraform`, `helm`, `kubectl`, `docker`, `git` and the cloud CLIs are used as usual, with the user's permission.
+
 ## Principles
 
 Git is the source of truth · changes only via PR · the cluster pulls (no CI `kubectl apply` to prod) · every environment declared · drift is a bug.

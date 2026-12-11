@@ -111,5 +111,28 @@ check(
 examples = re.findall(r"^/cloud-devops-agents:orchestrate (quick|light|full): .{20,}$", readme, re.M)
 check(f"README has at least 3 working example prompts ({len(examples)})", len(examples) >= 3)
 
+
+scanner = re.compile(
+    r"\b(hadolint|checkov|trivy|tflint|kubeconform|conftest|actionlint|gitleaks|ansible-lint|cfn-lint|"
+    r"cfn-guard|cdk-nag|kube-linter|promtool)\b"
+)
+no_note = []
+for f in files:
+    if not f.endswith(".md") or f.endswith("README.md") or "/orchestrate/" in f:
+        continue
+    with open(f) as fh:
+        body = fh.read()
+    if scanner.search(body) and "the user runs the scanners" not in body:
+        no_note.append(os.path.relpath(f, ED))
+check("files naming a scanner tell the agents the user runs it " + str(no_note), not no_note)
+with open(os.path.join(ED, "README.md")) as fh:
+    readme_text = fh.read()
+check(
+    "README asks no one to install packages or the full edition",
+    "Install the free scanners" not in readme_text and "[full edition](" not in readme_text,
+)
+with open(os.path.join(ED, "skills", "orchestrate", "SKILL.md")) as fh:
+    check("orchestrate leaves scanners to the user", "Don't run or install third-party scanners yourself" in fh.read())
+
 print("directory edition: all passed" if not fails else f"directory edition: {fails} failed")
 sys.exit(1 if fails else 0)

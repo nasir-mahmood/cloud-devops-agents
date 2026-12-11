@@ -4,6 +4,8 @@ description: Write, review or fix Ansible playbooks and roles - idempotent, chec
 ---
 # Ansible playbooks
 
+> **In this edition the user runs the scanners.** Don't run or install third-party scanners or local clusters (hadolint, checkov, trivy, tflint, kubeconform, conftest, actionlint, gitleaks, ansible-lint, cfn-lint, cfn-guard, cdk-nag, promtool, kind) yourself. Give the user the exact commands below to run on their machine and use the output they paste back; until then those checks are SKIPPED, never PASS. `terraform`, `helm`, `kubectl`, `docker`, `git` and the cloud CLIs are used as usual, with the user's permission.
+
 ## Write / fix
 
 - Use modules, not `shell`/`command`. If you must use them, add `creates:`/`removes:` or `changed_when:` so the task stays idempotent.
@@ -17,7 +19,7 @@ description: Write, review or fix Ansible playbooks and roles - idempotent, chec
 
 ## Check (free)
 
-1. `ansible-lint <playbook>` (run whichever are installed)
+1. `ansible-lint <playbook>` (give the user these commands to run)
 2. `ansible-playbook --syntax-check -i <inventory> <playbook>`
 3. Dry run, read-only: `ansible-playbook --check --diff -i <inventory> <playbook> --limit <one host>`. It connects over SSH, so ask the user first.
 
